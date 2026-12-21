@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Tasks{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3"><h1 class="h3">Your tasks</h1><a class="btn btn-primary" href="{% url 'task_add' %}">Add task</a></div>
+<form method="get" class="panel row g-2 mx-0 mb-3 align-items-end">
+  {% for f in form %}<div class="col-12 col-sm-6 col-xl"><label class="form-label small" for="{{ f.id_for_label }}">{{ f.label }}</label>{{ f }}<div class="text-danger small">{{ f.errors }}</div></div>{% endfor %}
+  <div class="col-12 col-xl-auto"><button class="btn btn-primary">Apply</button> <a class="btn btn-light" href="{% url 'task_list' %}">Reset</a></div>
+</form>
+<div class="row g-3">
+{% for t in tasks %}
+  <div class="col-md-6 col-xxl-4">
+    <article class="panel h-100 task {{ t.priority }}">
+      <h2 class="h5 text-break">{{ t.title }}</h2>
+      <p class="text-break">{{ t.description|truncatechars:120 }}</p>
+      <p class="small mb-2">Start: {{ t.start_date|date:"d M Y" }}<br>Due: {{ t.due_date|date:"d M Y" }}<br>Priority: {{ t.priority }}</p>
+      <span class="badge text-bg-secondary">{{ t.status }}</span>
+      {% if t.is_overdue %}<span class="badge text-bg-danger">Overdue</span>{% endif %}
+      {% if t.completed_at %}<div class="small text-success">Completed on {{ t.completed_at|date:"d M Y" }}</div>{% endif %}
+      <div class="d-flex gap-2 mt-3">
+        {% if t.status != "Completed" %}<form method="post" action="{% url 'task_complete' t.pk %}">{% csrf_token %}<button class="btn btn-sm btn-success">Complete</button></form>{% endif %}
+        <a class="btn btn-sm btn-outline-primary" href="{% url 'task_edit' t.pk %}">Edit</a>
+        <a class="btn btn-sm btn-outline-danger" href="{% url 'task_delete' t.pk %}">Delete</a>
+      </div>
+    </article>
+  </div>
+{% empty %}<p>No tasks found. Add one, or reset the filters.</p>{% endfor %}
+</div>
+{% endblock %}

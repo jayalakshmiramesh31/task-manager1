@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h1 class="h3">Welcome, {{ user.username }}</h1>
+<div class="row g-3 my-2">
+  {% for label, count, status in cards %}
+  <div class="col-6 col-md-4 col-xl">
+    <a class="panel stat" href="{% url 'task_list' %}?status={{ status|urlencode }}">
+      <span>{{ label }}</span><strong {% if label == "Overdue" %}class="text-danger"{% endif %}>{{ count }}</strong>
+    </a>
+  </div>
+  {% endfor %}
+</div>
+<div class="panel mb-3">
+  <h2 class="h5">Completion: {{ percent }}%</h2>
+  <div class="progress"><div class="progress-bar" style="width: {{ percent }}%"></div></div>
+</div>
+<div class="panel">
+  <h2 class="h5">Next due</h2>
+  {% for t in upcoming %}
+  <div class="d-flex justify-content-between border-top py-2">
+    <a href="{% url 'task_edit' t.pk %}">{{ t.title }}</a>
+    <span {% if t.is_overdue %}class="text-danger"{% endif %}>{{ t.due_date|date:"d M Y" }}</span>
+  </div>
+  {% empty %}<p class="mb-0">No open tasks. <a href="{% url 'task_add' %}">Add a task</a>.</p>{% endfor %}
+</div>
+{% endblock %}
